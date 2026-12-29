@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System — C++ Project</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+  body{background:linear-gradient(135deg,#0f172a,#1e293b);color:#e2e8f0;min-height:100vh}
+  header{text-align:center;padding:48px 20px 24px}
+  h1{font-size:2.2rem;background:linear-gradient(90deg,#38bdf8,#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:#94a3b8;margin-top:8px}
+  .wrap{max-width:900px;margin:0 auto;padding:20px}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:24px;margin-bottom:20px}
+  h2{color:#38bdf8;margin-bottom:12px;font-size:1.2rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .feat{background:rgba(56,189,248,.1);border-radius:12px;padding:16px}
+  .feat b{color:#7dd3fc}
+  input,button{padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#e2e8f0;margin:4px 4px 4px 0}
+  button{background:#0284c7;border:none;cursor:pointer;font-weight:600}
+  button:hover{background:#0369a1}
+  table{width:100%;border-collapse:collapse;margin-top:12px}
+  th,td{padding:10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1)}
+  th{color:#7dd3fc}
+  code{background:#020617;padding:2px 8px;border-radius:6px;color:#a5f3fc}
+  pre{background:#020617;padding:16px;border-radius:12px;overflow-x:auto;color:#a5f3fc}
+  footer{text-align:center;color:#64748b;padding:24px}
+  a{color:#38bdf8}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Library Management System</h1>
+  <p class="sub">C++ Project for B.Tech CSE — OOP, STL, File Handling, Searching &amp; Sorting</p>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h2>✨ Features</h2>
+    <div class="grid">
+      <div class="feat"><b>Add Books</b><br>Add new books with title &amp; author</div>
+      <div class="feat"><b>Search</b><br>Find books by title or author keyword</div>
+      <div class="feat"><b>Issue / Return</b><br>Issue books to students, track status</div>
+      <div class="feat"><b>File Handling</b><br>Data saved permanently in a file</div>
+      <div class="feat"><b>Sort</b><br>Sort books alphabetically by title</div>
+      <div class="feat"><b>Delete</b><br>Remove books from the library</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>▶️ Live Demo (same logic as the C++ program)</h2>
+    <input id="title" placeholder="Book title">
+    <input id="author" placeholder="Author">
+    <button onclick="addBook()">Add Book</button>
+    <input id="search" placeholder="Search keyword" oninput="render()">
+    <table><thead><tr><th>ID</th><th>Title</th><th>Author</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody id="rows"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2>💻 Run the C++ Program</h2>
+    <pre>g++ -std=c++17 main.cpp -o library
+./library</pre>
+    <p style="margin-top:12px">Source code: <a href="main.cpp">main.cpp</a> · <a href="README.md">README</a></p>
+  </div>
+
+  <div class="card">
+    <h2>🧠 Concepts Used</h2>
+    <p>Object-Oriented Programming · STL <code>vector</code> · File Handling (<code>ifstream</code>/<code>ofstream</code>) · Searching · Sorting · Menu-driven programming</p>
+  </div>
+</div>
+<footer>Made by Jivesh Chauhan · B.Tech CSE, Dronacharya College of Engineering, Gurugram</footer>
+<script>
+let books=JSON.parse(localStorage.getItem('libBooks')||'[]');
+let nextId=books.reduce((m,b)=>Math.max(m,b.id),0)+1;
+function save(){localStorage.setItem('libBooks',JSON.stringify(books))}
+function addBook(){
+  const t=document.getElementById('title').value.trim(),a=document.getElementById('author').value.trim();
+  if(!t||!a)return alert('Enter title and author');
+  books.push({id:nextId++,title:t,author:a,issued:false,issuedTo:''});save();render();
+  document.getElementById('title').value='';document.getElementById('author').value='';
+}
+function toggle(id){
+  const b=books.find(x=>x.id===id);
+  if(b.issued){b.issued=false;b.issuedTo=''}
+  else{const n=prompt('Student name:');if(!n)return;b.issued=true;b.issuedTo=n}
+  save();render();
+}
+function del(id){books=books.filter(x=>x.id!==id);save();render()}
+function render(){
+  const key=(document.getElementById('search').value||'').toLowerCase();
+  document.getElementById('rows').innerHTML=books
+    .filter(b=>b.title.toLowerCase().includes(key)||b.author.toLowerCase().includes(key))
+    .sort((a,b)=>a.title.localeCompare(b.title))
+    .map(b=>`<tr><td>${b.id}</td><td>${b.title}</td><td>${b.author}</td>
+      <td>${b.issued?'Issued to '+b.issuedTo:'Available'}</td>
+      <td><button onclick="toggle(${b.id})">${b.issued?'Return':'Issue'}</button>
+      <button onclick="del(${b.id})">Delete</button></td></tr>`).join('')
+    ||'<tr><td colspan="5">No books yet. Add one above!</td></tr>';
+}
+render();
+</script>
+</body>
+</html>
