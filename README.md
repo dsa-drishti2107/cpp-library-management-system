@@ -35,4 +35,4 @@ g++ -std=c++17 main.cpp -o library
 ```
 
 ## Author
-Jivesh Chauhan — B.Tech CSE, Dronacharya College of Engineering, Gurugram
+Drishti Chauhan — GitHub: @dsa-drishti2107
